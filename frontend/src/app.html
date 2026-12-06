@@ -1,23 +1,68 @@
+<!-- Public page: visitors can learn about the project before signing in. -->
+<div *ngIf="!loggedIn" class="public-site">
+  <header class="public-header">
+    <a class="public-logo" href="/" aria-label="NeuroForge Nexus home"><span class="public-logo-mark">N</span> NeuroForge <strong>Nexus</strong></a>
+    <nav class="public-nav" aria-label="Main navigation">
+      <a href="#about">About</a><a href="#features">Features</a>
+      <button class="public-signin" (click)="signIn()">Sign in / Register</button>
+    </nav>
+  </header>
+  <main class="public-main">
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="hero-copy">
+        <span class="small-kicker">A simpler way to manage software projects</span>
+        <h1 id="hero-heading">One place for your team and your projects.</h1>
+        <p>Plan projects, work with your team, and keep track of progress — without switching between different tools.</p>
+      </div>
+      <div class="hero-preview" aria-label="Example project workspace">
+        <div class="preview-title"><span class="preview-dot"></span> Your team workspace <span class="preview-small">DEMO</span></div>
+        <div class="preview-stats"><div><small>Projects</small><strong>4</strong></div><div><small>Team members</small><strong>8</strong></div><div><small>In progress</small><strong>2</strong></div></div>
+        <div class="preview-list"><span>College Management Website</span><em>Planned</em></div>
+        <div class="preview-list"><span>Customer Portal</span><em>In progress</em></div>
+        <div class="preview-list"><span>Library Application</span><em>Planned</em></div>
+        <p class="preview-caption">Illustration only — not your actual data</p>
+      </div>
+    </section>
+    <section class="info-section" id="about">
+      <span class="small-kicker">ABOUT NEUROFORGE NEXUS</span>
+      <h2>What is NeuroForge Nexus?</h2>
+      <p>NeuroForge Nexus is an Enterprise Software Lifecycle and DevOps Management System. It helps software teams organize projects from the first idea through development, testing, release and monitoring.</p>
+      <p>Each company gets its own workspace, so its projects and team members stay separate from other companies.</p>
+    </section>
+    <section class="info-section" id="features">
+      <span class="small-kicker">HOW IT WORKS</span>
+      <h2>Start with the essentials</h2>
+      <div class="feature-cards">
+        <article><span class="feature-number">01</span><h3>Create a workspace</h3><p>Set up a space for your company and manage who can join.</p></article>
+        <article><span class="feature-number">02</span><h3>Add team members</h3><p>Invite people with access based on their role.</p></article>
+        <article><span class="feature-number">03</span><h3>Manage projects</h3><p>Create and view projects. Organize tasks, Kanban boards, and sprints.</p></article>
+      </div>
+    </section>
+    <section class="public-bottom"><h2>Ready to organize your projects?</h2><p>Use Sign in / Register above to open your workspace.</p><p class="public-register-line">New here? <button type="button" class="public-register-link" (click)="register()">Register</button></p></section>
+  </main>
+  <footer class="public-footer">NeuroForge Nexus · Internship learning project · Milestone 2</footer>
+</div>
+<!-- Authenticated workspace application -->
+<div *ngIf="loggedIn">
 <header class="topbar">
   <div class="brand"><span class="brand-icon">◆</span><strong>NeuroForge <em>Nexus</em></strong><small>Team workspace</small></div>
-  <div class="account"><span>Signed in as <b>{{ username }}</b></span><button class="ghost" (click)="logout()">Log out</button></div>
+  <div class="account"><span>Signed in as <b>{{ username }}</b></span><button class="ghost" (click)="goToWorkspaceChoice()">My workspaces</button><button class="ghost" (click)="logout()">Log out</button></div>
 </header>
 <div class="app-layout">
   <aside class="sidebar">
     <div class="sidebar-label">WORKSPACE</div>
-    <select *ngIf="workspaces.length" [ngModel]="current?.id" (ngModelChange)="selectWorkspaceById($event)" aria-label="Choose workspace">
-      <option *ngFor="let w of workspaces" [ngValue]="w.id">{{w.name}}</option>
-    </select>
-    <div class="sidebar-label top-gap">NAVIGATION</div>
-    <button class="nav-link" [class.selected]="activeTab === 'projects'" (click)="activeTab='projects'">▦ <span>Projects</span></button>
+    <label class="workspace-search-label" for="workspacePicker">Find or select workspace</label>
+    <input id="workspacePicker" type="search" list="workspaceOptions" [(ngModel)]="workspacePicker" (change)="selectWorkspaceByLabel(workspacePicker)" placeholder="Type workspace name..." aria-label="Search and select your workspaces" autocomplete="off" />
+    <datalist id="workspaceOptions">
+      <option *ngFor="let w of workspaces" [value]="workspaceLabel(w)"></option>
+    </datalist>
+    <button class="ghost workspace-nav" (click)="goToWorkspaceActions()">+ Create / Join workspace</button>
+    <button class="nav-link" [class.selected]="activeTab === 'projects' && !!current" (click)="activeTab='projects'" [disabled]="!current">▦ <span>Projects</span></button>
     <button class="nav-link" [class.selected]="activeTab === 'board'" (click)="activeTab='board'" [disabled]="!selectedProject">▤ <span>Kanban board</span></button>
     <button class="nav-link" [class.selected]="activeTab === 'list'" (click)="activeTab='list'" [disabled]="!selectedProject">☷ <span>Task list</span></button>
     <button class="nav-link" [class.selected]="activeTab === 'planning'" (click)="activeTab='planning'" [disabled]="!selectedProject">▦ <span>Planning</span></button>
-    <button class="nav-link" [class.selected]="activeTab === 'team'" (click)="activeTab='team'">♙ <span>Team & access</span></button>
-    <div class="sidebar-label top-gap">LATER MILESTONES</div>
-    <div class="nav-coming">⚙ CI/CD pipelines <span>Milestone 3</span></div>
-    <div class="nav-coming">◉ Releases & monitor <span>Milestone 4</span></div>
-    <div class="sidebar-note">Company-specific access is checked by the Java backend, not only by this menu.</div>
+    <button class="nav-link" [class.selected]="activeTab === 'team'" (click)="activeTab='team'" [disabled]="!current">♙ <span>Team & access</span></button>
+
   </aside>
   <main>
     <div class="page-head">
@@ -26,7 +71,19 @@
     </div>
     <div class="alert error" *ngIf="error">{{error}}</div>
     <div class="alert success" *ngIf="notice">{{notice}} <button class="dismiss" (click)="notice=''">×</button></div>
-    <section class="onboarding" *ngIf="!current">
+    <section *ngIf="!current && workspaceView === 'list'" class="existing-workspaces">
+      <div class="section-line"><h2>My Workspaces ({{workspaces.length}})</h2></div>
+      <p class="muted">Select one of your company workspaces. To search, use the workspace selector in the left panel.</p>
+      <div *ngIf="workspaces.length" class="workspace-shortcuts">
+        <button type="button" class="workspace-shortcut" *ngFor="let w of workspaces" (click)="selectWorkspace(w)">
+          <span class="workspace-avatar">{{w.name.slice(0,1).toUpperCase()}}</span>
+          <span class="shortcut-details"><b>{{w.name}}</b><small>{{w.role.replaceAll('_',' ')}}</small></span>
+          <span class="shortcut-arrow">→</span>
+        </button>
+      </div>
+      <p class="muted" *ngIf="!workspaces.length">You have not joined any workspace yet. Use Create / Join workspace on the left.</p>
+    </section>
+    <section class="onboarding" *ngIf="!current && workspaceView === 'actions'">
       <div class="card"><h2>Create a company workspace</h2><p>You'll be Admin of this workspace. Other companies will have separate workspaces.</p>
         <label>Workspace / company name</label><input [(ngModel)]="companyName" placeholder="Example: BrightTech Solutions" maxlength="120"/>
         <button (click)="createWorkspace()" [disabled]="busy || !companyName.trim()">Create workspace</button>
@@ -52,14 +109,95 @@
         <div class="empty card" *ngIf="!projects.length">No projects in this workspace yet. {{canManage?'Create the first one above.':'Ask a Project Manager to create one.'}}</div>
       </div>
       <div *ngIf="activeTab === 'board' || activeTab === 'list' || activeTab === 'planning'">
-        <div class="section-line"><div><h2>{{selectedProject?.name}}</h2><p>Tasks for this project only</p></div><button class="outline" (click)="activeTab='projects'">← Projects</button></div>
+        <div class="section-line"><div><h2>{{selectedProject?.name}}</h2><p>Tasks, Kanban and sprint planning</p></div></div>
         <div class="tabs"><button [class.active]="activeTab==='board'" (click)="activeTab='board'">Board</button><button [class.active]="activeTab==='list'" (click)="activeTab='list'">List</button><button [class.active]="activeTab==='planning'" (click)="activeTab='planning'">Planning</button></div>
-        <form *ngIf="canManage" class="task-form card" (ngSubmit)="createTask()"><div class="field"><label>Task title</label><input name="taskName" required maxlength="140" [(ngModel)]="taskName" placeholder="Build login page"/></div><div class="field"><label>Assigned to (name)</label><input name="taskAssignee" [(ngModel)]="taskAssignee" maxlength="80" placeholder="developer"/></div><div class="field"><label>Due date</label><input type="date" name="taskDue" [(ngModel)]="taskDue"/></div><button [disabled]="busy || !taskName.trim()">Add task</button></form>
+        <div *ngIf="activeTab === 'list' && canManage"
+     class="new-task-button-row">
+
+  <button *ngIf="!showTaskForm"
+          type="button"
+          (click)="openNewTask()">
+    + New Task
+  </button>
+
+</div>
+<form *ngIf="activeTab === 'list' && canManage && showTaskForm"
+      class="card milestone-task-form"
+      (ngSubmit)="createTask()">
+          <h3>{{editingTaskId !== null ? 'Edit task' : '+ New task'}}</h3>
+          <div class="task-inputs">
+            <div class="field"><label>Task title</label><input name="taskName" required maxlength="140" [(ngModel)]="taskName" placeholder="Build login page"/></div>
+            <div class="field"><label>Assign to team member</label><select name="taskAssignee" [(ngModel)]="taskAssignee"><option value="">Unassigned</option><option *ngFor="let m of members" [value]="m.username">{{m.username}} ({{m.role.replaceAll('_',' ')}})</option></select></div>
+            <div class="field"><label>Priority</label><select name="taskPriority" [(ngModel)]="taskPriority"><option *ngFor="let p of priorities" [value]="p">{{p}}</option></select></div>
+            <div class="field"><label>Due date</label><input type="date" name="taskDue" [(ngModel)]="taskDue"/></div>
+            <div class="field"><label>Sprint</label><select name="taskSprint" [(ngModel)]="taskSprintId"><option [ngValue]="null">Backlog (no sprint)</option><option *ngFor="let s of sprints" [ngValue]="s.id">{{s.name}}</option></select></div>
+          </div>
+          <div class="task-actions"><button type="submit" [disabled]="busy || !taskName.trim()">{{editingTaskId !== null ? 'Save changes' : 'Add task'}}</button><button type="button" class="outline" (click)="closeTaskForm()">Cancel edit</button></div>
+        </form>
+        <div class="m2-summary card"><strong>Task progress</strong><span>{{completedCount}} of {{tasks.length}} tasks completed ({{completionPercent}}%)</span><div class="m2-progress"><div [style.width.%]="completionPercent"></div></div></div>
         <div class="board" *ngIf="activeTab==='board'"><div class="board-column" *ngFor="let stage of stages"><div class="board-head"><b>{{stageName(stage)}}</b><span>{{stageTasks(stage).length}}</span></div>
-          <div class="task-card" *ngFor="let t of stageTasks(stage)"><b>{{t.title}}</b><small>{{t.assignee || 'Unassigned'}}</small><small *ngIf="t.dueDate">Due {{t.dueDate}}</small><select *ngIf="canMoveTask" [ngModel]="t.stage" (ngModelChange)="moveTask(t,$event)" aria-label="Change task stage"><option *ngFor="let s of stages" [value]="s">{{stageName(s)}}</option></select></div><p class="board-empty" *ngIf="!stageTasks(stage).length">No tasks yet</p>
+          <div class="task-card" *ngFor="let t of stageTasks(stage)"><b>{{t.title}}</b><small>{{t.assignee || 'Unassigned'}}</small><small>Priority: {{t.priority || 'MEDIUM'}} · {{sprintNameFor(t.sprintId)}}</small><small *ngIf="t.dueDate">Due {{t.dueDate}}</small><select *ngIf="canMoveTask" [ngModel]="t.stage" (ngModelChange)="moveTask(t,$event)" aria-label="Change task stage"><option *ngFor="let s of stages" [value]="s">{{stageName(s)}}</option></select></div><p class="board-empty" *ngIf="!stageTasks(stage).length">No tasks yet</p>
         </div></div>
-        <div *ngIf="activeTab==='list'" class="card table-wrap"><table><thead><tr><th>Task</th><th>Assigned to</th><th>Due date</th><th>Stage</th></tr></thead><tbody><tr *ngFor="let t of tasks"><td>{{t.title}}</td><td>{{t.assignee || 'Unassigned'}}</td><td>{{t.dueDate || '—'}}</td><td><span class="pill">{{stageName(t.stage)}}</span></td></tr><tr *ngIf="!tasks.length"><td colspan="4">No tasks have been added.</td></tr></tbody></table></div>
-        <div *ngIf="activeTab==='planning'" class="card"><h3>Due-date plan</h3><p class="muted">A simple schedule grouped by task due date. A full interactive Gantt chart can be added later.</p><div class="timeline-item" *ngFor="let t of dueTasks()"><span>{{t.dueDate}}</span><b>{{t.title}}</b><small>{{t.assignee || 'Unassigned'}}</small></div><p *ngIf="!dueTasks().length">Add due dates to tasks to see the plan.</p></div>
+        <div *ngIf="activeTab==='list'" class="card table-wrap"><table><thead><tr><th>Task</th><th>Assigned to</th><th>Priority</th><th>Sprint</th><th>Due date</th><th>Stage</th><th *ngIf="canManage">Actions</th></tr></thead><tbody><tr *ngFor="let t of tasks"><td>{{t.title}}</td><td>{{t.assignee || 'Unassigned'}}</td><td>{{t.priority || 'MEDIUM'}}</td><td>{{sprintNameFor(t.sprintId)}}</td><td>{{t.dueDate || '—'}}</td><td><span class="pill">{{stageName(t.stage)}}</span></td><td *ngIf="canManage"><button class="mini-action" (click)="startEditTask(t)">Edit</button><button class="mini-action danger" (click)="deleteTask(t)">Delete</button></td></tr><tr *ngIf="!tasks.length"><td [attr.colspan]="canManage ? 7 : 6">No tasks have been added.</td></tr></tbody></table></div>
+        <div *ngIf="activeTab==='planning'">
+          <div class="card m2-sprint-section">
+            <h3>Sprint planning</h3><p>Create a short sprint, then move tasks from the backlog into it.</p>
+            <form *ngIf="canManage" (ngSubmit)="createSprint()" class="sprint-form">
+              <div class="field"><label>Sprint name</label><input name="sprintName" maxlength="100" required [(ngModel)]="sprintName" placeholder="Sprint 1 - Login"/></div>
+              <div class="field"><label>Start date</label><input name="sprintStart" type="date" required [(ngModel)]="sprintStart"/></div>
+              <div class="field"><label>End date</label><input name="sprintEnd" type="date" required [(ngModel)]="sprintEnd" [min]="sprintStart"/></div>
+              <button [disabled]="busy || !sprintName.trim() || !sprintStart || !sprintEnd || sprintEnd < sprintStart">
+  {{ editingSprintId !== null ? 'Save changes' : 'Create sprint' }}
+</button>
+
+<button
+  *ngIf="editingSprintId !== null"
+  type="button"
+  class="outline"
+  (click)="cancelSprintEdit()">
+  Cancel
+</button>
+            </form>
+            
+<div class="sprint-card" *ngFor="let sp of sprints">
+
+  <div>
+    <b>{{ sp.name }}</b>
+    <small>
+      {{ sp.startDate }} to {{ sp.endDate }}
+      · {{ sprintTasks(sp.id).length }} task(s)
+    </small>
+  </div>
+
+  <div *ngIf="canManage" class="sprint-buttons">
+
+    <button
+      type="button"
+      class="mini-action"
+      [disabled]="busy"
+      (click)="startEditSprint(sp)">
+      Edit
+    </button>
+
+    <button
+      type="button"
+      class="mini-action danger"
+      [disabled]="busy"
+      (click)="deleteSprint(sp)">
+      Delete
+    </button>
+
+  </div>
+
+</div>
+
+            <p *ngIf="!sprints.length" class="muted">No sprints yet. Create Sprint 1 to begin.</p>
+            <h4>Assign tasks to sprints</h4>
+            <div class="sprint-assign" *ngFor="let t of tasks"><span>{{t.title}}</span><select [disabled]="!canManage" [ngModel]="t.sprintId" (ngModelChange)="setTaskSprint(t,$event)"><option [ngValue]="null">Backlog</option><option *ngFor="let sp of sprints" [ngValue]="sp.id">{{sp.name}}</option></select></div>
+            <p *ngIf="!tasks.length" class="muted">Create a task before assigning sprint work.</p>
+          </div>
+          <div class="card"><h3>Due-date plan</h3><p class="muted">A simple schedule grouped by task due date. A full interactive Gantt chart can be added later.</p><div class="timeline-item" *ngFor="let t of dueTasks()"><span>{{t.dueDate}}</span><b>{{t.title}}</b><small>{{t.assignee || 'Unassigned'}}</small></div><p *ngIf="!dueTasks().length">Add due dates to tasks to see the plan.</p></div>
+        </div>
       </div>
       <div *ngIf="activeTab === 'team'">
         <div class="section-line"><div><h2>Team & access</h2><p>Roles are assigned per company workspace.</p></div></div>
@@ -71,4 +209,6 @@
     </ng-container>
     <footer>NeuroForge Nexus · Local learning build · Authentication by Keycloak · API by Spring Boot</footer>
   </main>
+</div>
+
 </div>

@@ -10,6 +10,9 @@ public class Task {
  @Column(length=80) public String assignee="";
  @Enumerated(EnumType.STRING) @Column(nullable=false,length=32) public Stage stage=Stage.TODO;
  public LocalDate dueDate;
+ @Enumerated(EnumType.STRING) @Column(length=12) public Priority priority=Priority.MEDIUM;
+ public Long sprintId;
+ public enum Priority { LOW, MEDIUM, HIGH }
  @Column(nullable=false) public Instant createdAt=Instant.now();
  protected Task(){}
  public Task(Long workspaceId,Long projectId,String title,String assignee,LocalDate dueDate){
