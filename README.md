@@ -52,3 +52,4 @@ This is a local development project, not a publicly deployed application.
 
 ## Next Steps
 In Milestone 2, I plan to develop task management, task assignment, sprint planning, and a Kanban board. Basic task-related code is present in this project, but the full Milestone 2 workflow is still being developed.
+Milestone 3: Jenkins CI pipeline testing.
